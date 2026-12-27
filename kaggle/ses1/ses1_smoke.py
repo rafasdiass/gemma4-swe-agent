@@ -69,10 +69,18 @@ def wheel_install_check() -> None:
         print(f"WHEELS_DIR ausente: faltando {missing} - G5 escalation pendente")
         return
     spec = list(missing)
-    result = sh([
-        sys.executable, "-m", "pip", "install", "--no-index",
-        "--find-links", str(wheels), *spec,
-    ])
+    result = sh(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--no-index",
+            "--find-links",
+            str(wheels),
+            *spec,
+        ]
+    )
     print("wheel install (offline):")
     print(result[-1500:])
 
@@ -89,9 +97,10 @@ def find_model_dir() -> Path | None:
         size_mb = sum(file.stat().st_size for file in candidate.rglob("*") if file.is_file())
         print(f"candidate: {candidate} (~{size_mb // 2**20} MB)")
     if candidates:
-        chosen = max(candidates, key=lambda path: sum(
-            file.stat().st_size for file in path.rglob("*") if file.is_file()
-        ))
+        chosen = max(
+            candidates,
+            key=lambda path: sum(file.stat().st_size for file in path.rglob("*") if file.is_file()),
+        )
         print(f"model_dir escolhido: {chosen}")
         return chosen
     print("NENHUM checkpoint com config.json+safetensors no input!")
@@ -133,8 +142,10 @@ def main() -> int:
             config_path = cfg
             break
     if here is None or config_path is None:
-        print("SES1_ABORT: train_lora.py/train_lora_v1.yaml não encontrados em:",
-              [str(c) for c in here_candidates])
+        print(
+            "SES1_ABORT: train_lora.py/train_lora_v1.yaml não encontrados em:",
+            [str(c) for c in here_candidates],
+        )
         # debug inventory
         for root in ("/kaggle/src", "/kaggle/working"):
             root_path = Path(root)
@@ -146,13 +157,20 @@ def main() -> int:
 
     print("=== smoke: train_lora main(--max-steps 50) ===")
     try:
-        code = tl.main([
-            "--config", str(config_path),
-            "--data", str(pairs_path),
-            "--model", str(model_dir),
-            "--max-steps", str(MAX_STEPS),
-            "--out", str(WORKING / "ses1-smoke"),
-        ])
+        code = tl.main(
+            [
+                "--config",
+                str(config_path),
+                "--data",
+                str(pairs_path),
+                "--model",
+                str(model_dir),
+                "--max-steps",
+                str(MAX_STEPS),
+                "--out",
+                str(WORKING / "ses1-smoke"),
+            ]
+        )
     except Exception as exc:  # noqa: BLE001
         print(f"SES1 Exception: {type(exc).__name__}: {exc}")
         return 1
